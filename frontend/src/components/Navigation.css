@@ -1,0 +1,38 @@
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding: 0.75rem 1.5rem;
+  background: #1a1a2e;
+  border-bottom: 1px solid #333;
+}
+
+.nav-brand {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #e07b39;
+  white-space: nowrap;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+}
+
+.nav-links a {
+  color: #ccc;
+  text-decoration: none;
+  padding: 0.3rem 0.7rem;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.nav-links a:hover {
+  background: #2a2a3e;
+  color: #fff;
+}
+
+.nav-links a.active {
+  background: #e07b39;
+  color: #fff;
+}
