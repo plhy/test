@@ -7,11 +7,12 @@ import { getHistory } from '../api/client';
 
 function formatTimestamp(ts) {
   const d = new Date(ts);
-  return `${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
 }
 
 export default function Grafy() {
   const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -20,14 +21,16 @@ export default function Grafy() {
         ...r,
         time: formatTimestamp(r.timestamp)
       }))))
-      .catch(() => setError('Chyba při načítání dat.'));
+      .catch(() => setError('Chyba při načítání dat.'))
+      .finally(() => setLoading(false));
   }, []);
 
   if (error) return <div className="alert error">{error}</div>;
+  if (loading) return <div className="card"><p style={{color:'#94a3b8'}}>Načítání...</p></div>;
 
   return (
-    <div>
-      <h2>Grafy</h2>
+    <div className="page grafy">
+      <h1>Grafy</h1>
 
       {history.length === 0 ? (
         <div className="card">
