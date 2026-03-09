@@ -122,10 +122,11 @@ Axios instance s `baseURL: http://localhost:3000/api`.
 |--------|--------|
 | `getStatus()` | GET /status |
 | `getSettings()` | GET /settings |
-| `saveSettings(data)` | POST /settings |
+| `postSettings(data)` | POST /settings |
 | `getPredict()` | GET /predict |
+| `postPredict()` | POST /predict |
 | `getHistory()` | GET /history |
-| `addHistory(data)` | POST /history |
+| `postHistory(data)` | POST /history |
 | `importFile(formData)` | POST /import (multipart) |
 
 ---
@@ -152,12 +153,14 @@ cd frontend && npm run build     # produkční build
 | Backend — server + state | ✅ Hotovo |
 | Backend — /api/status | ✅ Hotovo |
 | Backend — /api/settings | ✅ Hotovo |
-| Backend — simulační engine | 🔲 Čeká |
-| Backend — /api/predict | 🔲 Čeká |
-| Backend — /api/history | 🔲 Čeká |
-| Backend — /api/import | 🔲 Čeká |
-| Frontend — routing + navigace | 🔲 Čeká |
-| Frontend — Dashboard | 🔲 Čeká |
-| Frontend — Nastavení | 🔲 Čeká |
-| Frontend — Predikce | 🔲 Čeká |
-| Frontend — Grafy | 🔲 Čeká |
+| Backend — simulační engine (engine.js) | ✅ Hotovo |
+| Backend — Jest testy (3/3 zelené) | ✅ Hotovo |
+| Backend — /api/predict | ✅ Hotovo |
+| Backend — /api/history | ✅ Hotovo |
+| Backend — /api/import (CSV + JSON) | ✅ Hotovo |
+| Frontend — routing + navigace | ✅ Hotovo |
+| Frontend — api/client.js | ✅ Hotovo |
+| Frontend — Dashboard | 🔲 Placeholder |
+| Frontend — Nastavení | 🔲 Placeholder |
+| Frontend — Predikce | 🔲 Placeholder |
+| Frontend — Grafy | 🔲 Placeholder |

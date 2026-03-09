@@ -90,24 +90,24 @@ Spočítá predikci na základě aktuálního stavu.
 ```json
 {
   "currentTankTemp": 40,
-  "currentEnergyKwh": 11.6,
-  "timeToFullTankMinutes": 349,
+  "currentEnergyKwh": 5.8,
+  "timeToFullTankMinutes": 70,
   "rooms": [
     {
       "id": 1,
       "name": "Obývací pokoj",
-      "timeToHeatMinutes": 42,
-      "energyNeededKwh": 0.14
+      "timeToHeatMinutes": 43,
+      "energyNeededKwh": 0.38
     },
     {
       "id": 2,
       "name": "Ložnice",
-      "timeToHeatMinutes": 28,
-      "energyNeededKwh": 0.07
+      "timeToHeatMinutes": 41,
+      "energyNeededKwh": 0.23
     }
   ],
-  "totalRoomEnergyKwh": 0.21,
-  "energyAfterHeatingKwh": 11.39,
+  "totalRoomEnergyKwh": 0.61,
+  "energyAfterHeatingKwh": 5.2,
   "tankSufficient": true
 }
 ```
