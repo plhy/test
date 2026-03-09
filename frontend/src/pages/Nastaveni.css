@@ -1,0 +1,125 @@
+.nastaveni form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.nastaveni .card {
+  background: #1a1a2e;
+  border: 1px solid #2a2a4a;
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+.nastaveni .card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+  color: #ccc;
+}
+
+.fields-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.fields-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  color: #aaa;
+  flex: 1;
+  min-width: 140px;
+}
+
+.room-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding: 0.75rem 0;
+  border-top: 1px solid #2a2a4a;
+}
+
+.room-row:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+.room-num {
+  font-size: 0.9rem;
+  color: #666;
+  padding-bottom: 0.5rem;
+  min-width: 1.2rem;
+}
+
+.room-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  color: #aaa;
+  flex: 1;
+  min-width: 110px;
+}
+
+.nastaveni input[type="number"],
+.nastaveni input[type="text"] {
+  background: #0f0f1a;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  color: #e0e0e0;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.btn-remove {
+  background: transparent;
+  border: 1px solid #5a2a2a;
+  color: #f87171;
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-bottom: 0.05rem;
+}
+
+.btn-remove:hover { background: #2a1010; }
+
+.btn-add {
+  background: transparent;
+  border: 1px dashed #3a3a5a;
+  color: #7eb8f7;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font-size: 0.88rem;
+  margin-top: 0.75rem;
+}
+
+.btn-add:hover { background: #1a1a3a; }
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-save {
+  background: #3b82f6;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.65rem 1.5rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.btn-save:hover { background: #2563eb; }
+
+.nastaveni .msg {
+  font-size: 0.88rem;
+  color: #7eb8f7;
+}
