@@ -99,11 +99,34 @@ frontend/src/
 ├── components/
 │   └── Navigation.jsx        # Top nav (NavLink)
 └── pages/
-    ├── Dashboard.jsx         # Aktuální stav + manuální zadávání + import
-    ├── Nastaveni.jsx         # Formulář nastavení kotle a místností
-    ├── Predikce.jsx          # Zobrazení výsledků predikce
-    └── Grafy.jsx             # Recharts grafy teplotní historie
+    ├── Dashboard.jsx         # Status bar + ruční zadání teplot + import CSV/JSON
+    ├── Dashboard.css
+    ├── Nastaveni.jsx         # Formulář kotle/nádrže + dynamická správa místností
+    ├── Nastaveni.css
+    ├── Predikce.jsx          # Tlačítko výpočtu, stat-cards, tabulka místností
+    ├── Predikce.css
+    ├── Grafy.jsx             # 🔲 Placeholder — Recharts grafy teplotní historie
+    └── Grafy.css             # (zatím neimplementováno)
 ```
+
+### Popis stránek
+
+**Dashboard (`/`)**
+- Načítá `/api/status` při mountu a zobrazuje aktuální teplotu nádrže + místností ve status baru
+- Formulář pro ruční zadání `tankTemp` a `currentTemp` každé místnosti → POST `/api/settings`
+- Upload formulář (CSV nebo JSON) → POST `/api/import` přes `multipart/form-data`
+
+**Nastavení (`/nastaveni`)**
+- Načítá `/api/settings` při mountu
+- Formulář pro parametry kotle: `boilerPower`, `tankVolume`, `outdoorTemp`
+- Dynamická správa místností: přidání/odebrání, editace všech polí (`name`, `area`, `radiatorPower`, `targetTemp`, `currentTemp`)
+- Uložení přes POST `/api/settings`
+
+**Predikce (`/predikce`)**
+- Tlačítko "Spočítat predikci" → POST `/api/predict`
+- Zobrazení 4 stat-karet: teplota nádrže, energie v nádrži, čas ohřevu na 80 °C, energie po vytopení
+- Tabulka místností: čas vytopení (formátován h/min) a potřebná energie (kWh)
+- Barevné indikátory: zelená = nádrž dostačuje, červená = nedostatek energie
 
 ### Routing
 
@@ -160,7 +183,7 @@ cd frontend && npm run build     # produkční build
 | Backend — /api/import (CSV + JSON) | ✅ Hotovo |
 | Frontend — routing + navigace | ✅ Hotovo |
 | Frontend — api/client.js | ✅ Hotovo |
-| Frontend — Dashboard | 🔲 Placeholder |
-| Frontend — Nastavení | 🔲 Placeholder |
-| Frontend — Predikce | 🔲 Placeholder |
+| Frontend — Dashboard | ✅ Hotovo |
+| Frontend — Nastavení | ✅ Hotovo |
+| Frontend — Predikce | ✅ Hotovo |
 | Frontend — Grafy | 🔲 Placeholder |
