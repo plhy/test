@@ -206,9 +206,117 @@ Podporovány jsou i klíče ve formátu `snake_case` (`tank_temp`, `room1_temp`,
 
 ---
 
+---
+
+## GET /api/ha/config
+
+Vrátí konfiguraci HA integrace. Token není součástí odpovědi — místo toho je přítomen příznak `hasToken`.
+
+**Response:**
+```json
+{
+  "enabled": false,
+  "url": "http://homeassistant.local:8123",
+  "hasToken": true,
+  "pollInterval": 300,
+  "entityMap": {
+    "boilerStatus":    "binary_sensor.kotel_stav",
+    "boilerPower":     "sensor.kotel_vykon",
+    "boilerRuntime":   "sensor.kotel_cas_behu",
+    "boilerFan":       "binary_sensor.kotel_ventilator",
+    "boilerPump":      "binary_sensor.kotel_cerpadlo",
+    "flueGasTemp":     "sensor.kotel_teplota_spalin",
+    "tankTempTop":     "sensor.nadrz_horni",
+    "tankTempBottom":  "sensor.nadrz_dolni",
+    "mixPump":         "binary_sensor.mix_cerpadlo",
+    "mixTargetTemp":   "sensor.mix_cilova_teplota",
+    "mixCurrentTemp":  "sensor.mix_smesovacc",
+    "room1Temp":       "sensor.obyvak_teplota",
+    "room2Temp":       "sensor.pokojik_teplota",
+    "outdoorTemp":     "sensor.venkovni_teplota"
+  }
+}
+```
+
+---
+
+## POST /api/ha/config
+
+Uloží konfiguraci HA integrace. Všechna pole jsou volitelná. Token se uloží pouze pokud je neprázdný.
+
+**Request body:**
+```json
+{
+  "enabled": true,
+  "url": "http://homeassistant.local:8123",
+  "token": "eyJ...",
+  "pollInterval": 300,
+  "entityMap": {
+    "tankTempTop": "sensor.nadrz_horni"
+  }
+}
+```
+
+**Response:**
+```json
+{ "success": true }
+```
+
+---
+
+## POST /api/ha/sync
+
+Okamžitá synchronizace dat z HA (mimo pravidelný polling).
+
+**Response (úspěch):**
+```json
+{
+  "success": true,
+  "haData": {
+    "lastSync": "2026-03-28T10:00:00.000Z",
+    "error": null,
+    "boilerStatus": "on",
+    "boilerPower": "72",
+    "boilerRuntime": "155",
+    "boilerFan": "on",
+    "boilerPump": "on",
+    "flueGasTemp": "185",
+    "tankTempTop": "68.5",
+    "tankTempBottom": "45.2",
+    "mixPump": "on",
+    "mixTargetTemp": "55",
+    "mixCurrentTemp": "52.3",
+    "room1Temp": "21.0",
+    "room2Temp": "19.5",
+    "outdoorTemp": "-3.2"
+  }
+}
+```
+
+**Response (chyba HA):**
+```json
+{
+  "success": false,
+  "haData": { "lastSync": null, "error": "fetch failed: ECONNREFUSED" },
+  "error": "fetch failed: ECONNREFUSED"
+}
+```
+
+**HTTP 400** — pokud `haConfig.enabled = false`.
+
+---
+
+## GET /api/ha/data
+
+Vrátí poslední synchronizovaná data z HA (bez volání HA).
+
+**Response:** stejná struktura jako `haData` z `/api/ha/sync`.
+
+---
+
 ## Chybové odpovědi
 
 | HTTP | Případ |
 |------|--------|
-| `400` | Chybí soubor, nepodporovaný formát |
+| `400` | Chybí soubor, nepodporovaný formát, HA není povoleno |
 | `500` | Chyba při parsování souboru |

@@ -7,6 +7,15 @@
 │  Frontend — React + Vite    │ ─────────────────────► │  Backend — Node.js + Express │
 │  http://localhost:5173      │ ◄───────────────────── │  http://localhost:3000       │
 └─────────────────────────────┘                        └──────────────────────────────┘
+                                                                    │
+                                                           polling (setInterval)
+                                                                    │
+                                                                    ▼
+                                                        ┌───────────────────────┐
+                                                        │  Home Assistant       │
+                                                        │  REST API             │
+                                                        │  GET /api/states/{id} │
+                                                        └───────────────────────┘
 ```
 
 Oba projekty jsou v jednom repozitáři ve složkách `frontend/` a `backend/`.
@@ -19,18 +28,22 @@ Stav simulace je **in-memory** — resetuje se při restartu serveru.
 ```
 backend/
 ├── src/
-│   ├── index.js              # Express server (port 3000), CORS, routing
+│   ├── index.js              # Express server (port 3000), CORS, routing, start polleru
 │   ├── state.js              # Centrální stav (in-memory, singleton)
 │   ├── routes/
 │   │   ├── status.js         # GET /api/status
 │   │   ├── settings.js       # GET|POST /api/settings
 │   │   ├── predict.js        # GET|POST /api/predict
 │   │   ├── history.js        # GET|POST /api/history
-│   │   └── import.js         # POST /api/import (multipart)
+│   │   ├── import.js         # POST /api/import (multipart)
+│   │   └── ha.js             # GET|POST /api/ha/config, POST /api/ha/sync, GET /api/ha/data
+│   ├── services/
+│   │   └── haPoller.js       # fetchHaEntity, syncFromHA, startPoller
 │   └── simulation/
 │       └── engine.js         # Fyzikální model — výpočty energie a času
 └── tests/
-    └── engine.test.js        # Jest unit testy simulačního enginu
+    ├── engine.test.js        # Jest unit testy simulačního enginu
+    └── haPoller.test.js      # Jest testy HA polleru (mock fetch)
 ```
 
 ### Datový tok
@@ -63,7 +76,22 @@ state
 │   ├── boilerPower: number   # Výkon kotle (kW)
 │   ├── outdoorTemp: number   # Venkovní teplota (°C)
 │   └── rooms: Room[]         # 2 místnosti s parametry
-└── history: Record[]         # Teplotní záznamy pro grafy
+├── history: Record[]         # Teplotní záznamy pro grafy
+├── haConfig                  # Konfigurace HA integrace
+│   ├── enabled: boolean      # Zapnout/vypnout polling
+│   ├── url: string           # URL Home Assistant
+│   ├── token: string         # Long-Lived Access Token
+│   ├── pollInterval: number  # Interval v sekundách (default 300)
+│   └── entityMap: object     # Mapování 14 klíčů na HA entity_id
+└── haData                    # Poslední data z HA (null = ještě nesync)
+    ├── lastSync: string|null # ISO timestamp posledního úspěšného fetche
+    ├── error: string|null    # Chybová zpráva nebo null
+    ├── boilerStatus/Power/Runtime/Fan/Pump  # Kotel
+    ├── flueGasTemp           # Teplota spalin
+    ├── tankTempTop/Bottom    # Nádrž horní/dolní
+    ├── mixPump/TargetTemp/CurrentTemp       # Mix/směšovač
+    ├── room1Temp/room2Temp   # Místnosti
+    └── outdoorTemp           # Venku
 ```
 
 ### Fyzikální model (`engine.js`)
@@ -99,28 +127,31 @@ frontend/src/
 ├── components/
 │   └── Navigation.jsx        # Top nav (NavLink)
 └── pages/
-    ├── Dashboard.jsx         # Status bar + ruční zadání teplot + import CSV/JSON
+    ├── Dashboard.jsx         # Status bar + live HA panel + ruční zadání + import
     ├── Dashboard.css
-    ├── Nastaveni.jsx         # Formulář kotle/nádrže + dynamická správa místností
+    ├── Nastaveni.jsx         # Formulář kotle/nádrže + místnosti + HA entity mapping
     ├── Nastaveni.css
     ├── Predikce.jsx          # Tlačítko výpočtu, stat-cards, tabulka místností
     ├── Predikce.css
-    ├── Grafy.jsx             # 🔲 Placeholder — Recharts grafy teplotní historie
-    └── Grafy.css             # (zatím neimplementováno)
+    ├── Grafy.jsx             # Recharts grafy teplotní historie
+    └── Grafy.css
 ```
 
 ### Popis stránek
 
 **Dashboard (`/`)**
 - Načítá `/api/status` při mountu a zobrazuje aktuální teplotu nádrže + místností ve status baru
+- Live HA panel: kotel (stav, výkon %, doba běhu, ventilátor, čerpadlo, spaliny), nádrž (horní/dolní), mix (čerpadlo, cíl, směšovač), místnosti + venku
+- Tlačítko "Sync nyní" → POST `/api/ha/sync`
 - Formulář pro ruční zadání `tankTemp` a `currentTemp` každé místnosti → POST `/api/settings`
 - Upload formulář (CSV nebo JSON) → POST `/api/import` přes `multipart/form-data`
 
 **Nastavení (`/nastaveni`)**
 - Načítá `/api/settings` při mountu
 - Formulář pro parametry kotle: `boilerPower`, `tankVolume`, `outdoorTemp`
-- Dynamická správa místností: přidání/odebrání, editace všech polí (`name`, `area`, `radiatorPower`, `targetTemp`, `currentTemp`)
-- Uložení přes POST `/api/settings`
+- Dynamická správa místností: přidání/odebrání, editace všech polí
+- Sekce Home Assistant: URL, token, pollInterval, mapování 14 entit
+- Uložení HA config přes POST `/api/ha/config`
 
 **Predikce (`/predikce`)**
 - Tlačítko "Spočítat predikci" → POST `/api/predict`
@@ -151,6 +182,10 @@ Axios instance s `baseURL: http://localhost:3000/api`.
 | `getHistory()` | GET /history |
 | `postHistory(data)` | POST /history |
 | `importFile(formData)` | POST /import (multipart) |
+| `getHaConfig()` | GET /ha/config |
+| `postHaConfig(data)` | POST /ha/config |
+| `postHaSync()` | POST /ha/sync |
+| `getHaData()` | GET /ha/data |
 
 ---
 
@@ -186,4 +221,10 @@ cd frontend && npm run build     # produkční build
 | Frontend — Dashboard | ✅ Hotovo |
 | Frontend — Nastavení | ✅ Hotovo |
 | Frontend — Predikce | ✅ Hotovo |
-| Frontend — Grafy | 🔲 Placeholder |
+| Frontend — Grafy | ✅ Hotovo |
+| **HA integrace** | **🔲 Naplánováno** |
+| Backend — state.js rozšíření (haConfig + haData) | 🔲 Naplánováno |
+| Backend — haPoller service + testy | 🔲 Naplánováno |
+| Backend — /api/ha route | 🔲 Naplánováno |
+| Frontend — HA config v Nastavení | 🔲 Naplánováno |
+| Frontend — live HA panel na Dashboardu | 🔲 Naplánováno |
